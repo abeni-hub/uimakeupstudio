@@ -1,12 +1,78 @@
 export type Language = 'en' | 'am';
-export type Service = { id: string; title: Record<Language, string>; description: Record<Language, string>; treatments: Record<Language, string[]>; image: string };
+
+/**
+ * The studio menu, in the order of its pages.
+ * Photos: every image in the public/images folder whose name starts with one of `folders`.
+ * Videos: names of files in public/videos, without the extension.
+ * A service with neither is listed as text until its first photo is added.
+ */
+export type Service = {
+  id: string;
+  folders: string[];
+  videos?: string[];
+  title: Record<Language, string>;
+  detail: Record<Language, string>;
+};
 
 export const services: Service[] = [
-  { id: 'nails', title: { en: 'Nails', am: 'የጥፍር አገልግሎቶች' }, description: { en: 'Refined nail artistry from clean classics to statement extensions.', am: 'ከተፈጥሯዊ ውበት እስከ ልዩ ኤክስቴንሽን የተዘጋጀ የጥፍር ጥበብ።' }, treatments: { en: ['Full Set Extension', 'Press-on & Acrylic', 'Shellac & Gel Polish', 'Classic / Normal Polish'], am: ['ሙሉ የጥፍር ኤክስቴንሽን', 'ፕሬስ-ኦን እና አክሪሊክ', 'ሼላክ እና ጄል ፖሊሽ', 'ክላሲክ / መደበኛ ፖሊሽ'] }, image: 'https://images.pexels.com/photos/3997380/pexels-photo-3997380.jpeg?auto=compress&cs=tinysrgb&w=900' },
-  { id: 'hair', title: { en: 'Hair Styling', am: 'የፀጉር ስታይል' }, description: { en: 'Sculpted, effortless styles made for your occasion.', am: 'ለአጋጣሚዎ የተዘጋጁ የተዋቡ እና ተፈጥሯዊ ስታይሎች።' }, treatments: { en: ['Waves & Curls', 'Updos & Buns', 'Ponytails', 'Bridal & Event Styling'], am: ['ሞገድ እና ኩርልስ', 'አፕዶስ እና ቡንስ', 'ፖኒቴይልስ', 'የሙሽራ እና የዝግጅት ስታይል'] }, image: 'https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=900' },
-  { id: 'makeup', title: { en: 'Makeup Artistry', am: 'ሜካፕ' }, description: { en: 'Luminous makeup that keeps you feeling like yourself.', am: 'እንደ እርስዎ እንዲሰማዎት የሚያደርግ የሚያበራ ሜካፕ።' }, treatments: { en: ['Bridal Glam', 'Evening & Editorial', 'Soft / Natural Glam'], am: ['የሙሽራ ግላም', 'የምሽት እና ኤዲቶሪያል', 'ለስላሳ / ተፈጥሯዊ ግላም'] }, image: 'https://images.pexels.com/photos/3762879/pexels-photo-3762879.jpeg?auto=compress&cs=tinysrgb&w=900' },
-  { id: 'mani-pedi', title: { en: 'Manicure & Pedicure', am: 'ሜኒኪዩር እና ፔዲኪዩር' }, description: { en: 'A quiet, restorative ritual for hands and feet.', am: 'ለእጅ እና ለእግር የሚሆን ጸጥ ያለ የእንክብካቤ ልምድ።' }, treatments: { en: ['Spa Pedicure', 'Classic Manicure', 'Hand & Foot Care'], am: ['ስፓ ፔዲኪዩር', 'ክላሲክ ሜኒኪዩር', 'የእጅ እና እግር እንክብካቤ'] }, image: 'https://images.pexels.com/photos/3997993/pexels-photo-3997993.jpeg?auto=compress&cs=tinysrgb&w=900' },
-  { id: 'waxing', title: { en: 'Body Waxing', am: 'የሰውነት ዋክስ' }, description: { en: 'Smooth, comfortable care with a thoughtful approach.', am: 'በጥንቃቄ የተዘጋጀ ለስላሳ እና ምቹ እንክብካቤ።' }, treatments: { en: ['Leg Waxing', 'Hand & Arm Waxing', 'Facial Waxing'], am: ['የእግር ዋክስ', 'የእጅ እና ክንድ ዋክስ', 'የፊት ዋክስ'] }, image: 'https://images.pexels.com/photos/3985329/pexels-photo-3985329.jpeg?auto=compress&cs=tinysrgb&w=900' },
-  { id: 'brows-color', title: { en: 'Eyebrows & Hair Coloring', am: 'ቅንድብ እና የፀጉር ቀለም' }, description: { en: 'Beautiful definition and considered color, tailored to you.', am: 'ለእርስዎ የተዘጋጀ የሚያምር ቅንድብ እና የፀጉር ቀለም።' }, treatments: { en: ['Eyebrow Threading & Shaping', 'Hair Highlights & Streaks'], am: ['የቅንድብ ክር እና ቅርጽ', 'የፀጉር ሃይላይት እና ስትሪክስ'] }, image: 'https://images.pexels.com/photos/3993320/pexels-photo-3993320.jpeg?auto=compress&cs=tinysrgb&w=900' },
-  { id: 'braids', title: { en: 'Braids & Twists', am: 'የፀጉር ሽሩባ እና ትዊስት' }, description: { en: 'Expressive protective styling with care for your natural texture.', am: 'ለተፈጥሯዊ ፀጉርዎ እንክብካቤ የሚሰጥ የሽሩባ ስታይል።' }, treatments: { en: ['Braids with Gel / Sleek Stitch Braids', 'Gel-Free Braids / Natural Scalp Care', 'Passion & Senegalese Twists'], am: ['በጄል ሽሩባ / ስሊክ ስቲች ሽሩባ', 'ያለ ጄል ሽሩባ / የተፈጥሯዊ ራስ ቆዳ እንክብካቤ', 'ፓሽን እና ሴኔጋሌዝ ትዊስት'] }, image: 'https://images.pexels.com/photos/3993456/pexels-photo-3993456.jpeg?auto=compress&cs=tinysrgb&w=900' },
+  {
+    id: 'makeup',
+    folders: ['makeup'],
+    videos: ['services/makeup2'],
+    title: { en: 'Makeup', am: 'ሜካፕ' },
+    detail: { en: 'Bridal, evening and soft natural looks.', am: 'ለሙሽራ፣ ለምሽት እና ለስላሳ ተፈጥሯዊ ሜካፕ።' },
+  },
+  {
+    id: 'braids',
+    folders: ['braid'],
+    title: { en: 'Braids', am: 'ሽሩባ' },
+    detail: { en: 'Knotless and box braids, cornrows and twists.', am: 'ኖትለስ እና ቦክስ ብሬድ፣ ሽሩባ እና ትዊስት።' },
+  },
+  {
+    id: 'color',
+    folders: ['color', 'colour'],
+    videos: ['services/color1'],
+    title: { en: 'Hair color', am: 'የፀጉር ቀለም' },
+    detail: { en: 'Highlights, streaks and ombré.', am: 'ሃይላይት፣ ስትሪክስ እና ኦምብሬ።' },
+  },
+  {
+    id: 'sew-in',
+    folders: ['sewin', 'sew-in', 'sawin'],
+    videos: ['services/sawin2'],
+    title: { en: 'Sew-in', am: 'ሶው-ኢን' },
+    detail: { en: 'Curly, wavy or straight, sewn in by hand.', am: 'ከርሊ፣ ዌቭ ወይም ቀጥ ያለ፣ በእጅ የሚሰፋ።' },
+  },
+  {
+    id: 'nails',
+    folders: ['nail'],
+    title: { en: 'Nails', am: 'ጥፍር' },
+    detail: { en: 'Full sets, acrylic, gel and nail art.', am: 'ሙሉ ኤክስቴንሽን፣ አክሪሊክ፣ ጄል እና የጥፍር ጥበብ።' },
+  },
+  {
+    id: 'haircut',
+    folders: ['cut', 'haircut'],
+    videos: ['services/cut'],
+    title: { en: 'Haircut', am: 'የፀጉር ቁረጥ' },
+    detail: { en: 'Pixies, bobs and layers, cut and styled.', am: 'ፒክሲ፣ ቦብ እና ሌየር፣ ተቆርጦ ስታይል የሚደረግ።' },
+  },
+  {
+    id: 'treatment',
+    folders: ['treatment', 'hair treatment'],
+    videos: ['services/treatment'],
+    title: { en: 'Hair treatment', am: 'የፀጉር ትሪትመንት' },
+    detail: { en: 'Steam and care worked in by hand.', am: 'በእንፋሎት እና በእጅ የሚሰጥ የፀጉር እንክብካቤ።' },
+  },
+  {
+    id: 'mani-pedi',
+    folders: ['mani', 'pedi'],
+    videos: ['services/pedicure'],
+    title: { en: 'Manicure & pedicure', am: 'ሜኒኪዩር እና ፔዲኪዩር' },
+    detail: { en: 'Hands and feet, cleaned, shaped and polished.', am: 'የእጅ እና የእግር ጥፍር ጽዳት፣ ቅርጽ እና ቀለም።' },
+  },
+  {
+    id: 'eyebrows',
+    folders: ['eyebrow', 'brow'],
+    title: { en: 'Eyebrows', am: 'ቅንድብ' },
+    detail: { en: 'Threading and shaping.', am: 'በክር ማስተካከል እና ቅርጽ ማውጣት።' },
+  },
 ];
