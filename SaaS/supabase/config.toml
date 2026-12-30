@@ -1,0 +1,4 @@
+# Supabase project configuration for BeautyOS edge functions
+
+[functions.create-demo-accounts]
+verify_jwt = false

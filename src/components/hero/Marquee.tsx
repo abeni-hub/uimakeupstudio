@@ -18,17 +18,35 @@ export function Marquee() {
   const down = useTransform(leaving, [0, 1], ['0 0vh', '0 22vh']);
 
   useEffect(() => {
-    if (!root.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // Only the clips that can be seen are playing.
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!root.current || saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const videos = Array.from(root.current.querySelectorAll('video'));
+    const visible = new Set<HTMLVideoElement>();
+    // Only the clips that can be seen while the tab is active are playing.
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         const video = target as HTMLVideoElement;
-        if (isIntersecting) void video.play().catch(() => undefined);
-        else video.pause();
+        if (isIntersecting) {
+          visible.add(video);
+          if (!document.hidden) void video.play().catch(() => undefined);
+        } else {
+          visible.delete(video);
+          video.pause();
+        }
       }
     });
-    root.current.querySelectorAll('video').forEach((video) => observer.observe(video));
-    return () => observer.disconnect();
+    const onVisibility = () => {
+      for (const video of visible) {
+        if (document.hidden) video.pause();
+        else void video.play().catch(() => undefined);
+      }
+    };
+    videos.forEach((video) => observer.observe(video));
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   return (

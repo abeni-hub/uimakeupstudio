@@ -2,7 +2,7 @@ import type { Language } from './services';
 export const translations = {
   en: {
     nav: { services: 'Services', packages: 'Packages', gallery: 'Gallery', about: 'About', contact: 'Contact', book: 'Book appointment' },
-    hero: { title: 'Unveil Your Timeless Elegance', amharic: 'ውበትዎን በልዩ ጥበብ ያድምቁ', copy: 'Premier beauty, makeup artistry, and luxury styling — created around the woman you already are.', cta: 'Book appointment', explore: 'Explore services' },
+    hero: { title: 'Unveil Your Timeless Elegance', amharic: 'ውበትዎን በልዩ ጥበብ ያድምቁ', copy: 'Makeup, hair, braids, and nails in Addis Ababa — created around the woman you already are.', cta: 'Book appointment', explore: 'Explore services' },
     work: { title: 'See it before you book it', copy: 'Our own clients and our own work. Pick the look you like and book it.', more: 'More on TikTok', book: 'Book this look', play: 'Play', pause: 'Pause', show: 'Show', previous: 'Previous video', next: 'Next video' },
     common: { bookThis: 'Book this service', bookPackage: 'Book this package', quote: 'Contact us for pricing', close: 'Close', next: 'Next image', previous: 'Previous image' },
     compare: { title: 'Before and after', walk: 'How you walk', before: 'in', after: 'out' },
@@ -42,14 +42,14 @@ export const translations = {
     contact: {
       title: 'Your chair is waiting in Kolfe', address: ['Efoyta Tarmama Real Estate, 2nd floor', 'Atena Tera, Kolfe, Addis Ababa', 'Near Tsehay Bank'],
       place: 'We are here', map: 'Get directions', open: 'Open now, until 8:00 PM', closed: 'Closed now, opens at 9:00 AM', hoursLine: 'Every day, 9:00 AM to 8:00 PM',
-      hoursValue: 'Monday–Sunday: 9:00 AM–8:00 PM.', call: 'Call us', write: 'Write to us', follow: 'Follow our work', data: 'Map data from OpenStreetMap',
+      hoursValue: 'Monday–Sunday: 9:00 AM–8:00 PM', call: 'Call us', write: 'Write to us', follow: 'Follow our work', data: 'Map data from OpenStreetMap',
       signs: { market: 'Atena Tera', ring: 'Ring Road' },
     },
     footer: { tagline: 'Beauty, thoughtfully made.', rights: '© U and I Make Up Studio. All Rights Reserved.' },
   },
   am: {
     nav: { services: 'አገልግሎቶች', packages: 'ፓኬጆች', gallery: 'ምስሎች', about: 'ስለ እኛ', contact: 'አድራሻ', book: 'ቀጠሮ ይያዙ' },
-    hero: { title: 'ጊዜ የማይሽረውን ውበትዎን ይግለጡ', amharic: 'ውበትዎን በልዩ ጥበብ ያድምቁ', copy: 'የላቀ የውበት፣ የሜካፕ እና የስታይል ልምድ — ለእርስዎ የተዘጋጀ።', cta: 'ቀጠሮ ይያዙ', explore: 'አገልግሎቶችን ይመልከቱ' },
+    hero: { title: 'ጊዜ የማይሽረውን ውበትዎን ይግለጡ', amharic: 'ውበትዎን በልዩ ጥበብ ያድምቁ', copy: 'ሜካፕ፣ ፀጉር፣ ሽሩባ እና ጥፍር በአዲስ አበባ — ለእርስዎ የተዘጋጀ።', cta: 'ቀጠሮ ይያዙ', explore: 'አገልግሎቶችን ይመልከቱ' },
     work: { title: 'ከመያዝዎ በፊት ስራችንን ይመልከቱ', copy: 'የራሳችን ደንበኞች፣ የራሳችን ስራ። የወደዱትን ይምረጡ እና ይያዙ።', more: 'ተጨማሪ በቲክቶክ', book: 'ይህን ይያዙ', play: 'አጫውት', pause: 'አቁም', show: 'አሳይ', previous: 'ቀዳሚ ቪዲዮ', next: 'ቀጣይ ቪዲዮ' },
     common: { bookThis: 'ይህን ያስይዙ', bookPackage: 'ይህን ፓኬጅ ያስይዙ', quote: 'ዋጋ ለማወቅ ያነጋግሩን', close: 'ዝጋ', next: 'ቀጣይ ምስል', previous: 'ቀዳሚ ምስል' },
     compare: { title: 'በፊት እና በኋላ', walk: 'እንዲህ', before: 'ይገባሉ', after: 'ይወጣሉ' },
@@ -89,7 +89,7 @@ export const translations = {
     contact: {
       title: 'ወንበርዎ ኮልፌ ላይ ይጠብቅዎታል', address: ['እፎይታ ተርማማ ሪልስቴት፣ 2ኛ ፎቅ', 'አጠና ተራ፣ ኮልፌ፣ አዲስ አበባ', 'ከፀሐይ ባንክ አጠገብ'],
       place: 'እዚህ ነን', map: 'አቅጣጫ ያግኙ', open: 'አሁን ክፍት ነን፣ እስከ ምሽቱ 2:00', closed: 'አሁን ዝግ ነን፣ ከጠዋቱ 3:00 ይከፈታል', hoursLine: 'በየቀኑ፣ ከጠዋቱ 3:00 እስከ ምሽቱ 2:00',
-      hoursValue: 'ከሰኞ እስከ እሑድ፡ ከጠዋቱ 3:00 እስከ ማታ 2:00 ሰዓት።', call: 'ይደውሉልን', write: 'ይጻፉልን', follow: 'ስራችንን ይከተሉ', data: 'የካርታ መረጃ ከOpenStreetMap',
+      hoursValue: 'ከሰኞ እስከ እሑድ፡ ከጠዋቱ 3:00 እስከ ማታ 2:00 ሰዓት', call: 'ይደውሉልን', write: 'ይጻፉልን', follow: 'ስራችንን ይከተሉ', data: 'የካርታ መረጃ ከOpenStreetMap',
       signs: { market: 'አጠና ተራ', ring: 'ቀለበት መንገድ' },
     },
     footer: { tagline: 'ውበት፣ በጥንቃቄ የተሰራ።', rights: '© U and I Make Up Studio. All Rights Reserved.' },

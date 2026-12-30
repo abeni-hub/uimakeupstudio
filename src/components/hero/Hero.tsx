@@ -25,7 +25,7 @@ export function Hero({ lang }: { lang: Language }) {
       <div className="mt-auto pt-[34svh] lg:pt-6">
         <h1 className="hero-title font-display">
           {words.map((word, i) => (
-            <span key={word}>
+            <span key={`${word}-${i}`}>
               <Leave inline lag={8 + line(i) * 6} className="hero-word"><span style={order(i)}>{word}</span></Leave>{' '}
             </span>
           ))}
@@ -34,7 +34,7 @@ export function Hero({ lang }: { lang: Language }) {
         <Leave lag={24}>
           <div className="hero-fade mt-7 max-w-[27rem] lg:mt-10" style={order(5)}>
             {lang === 'en' && <p lang="am" className="font-display text-xl text-primary lg:text-2xl">{t.hero.amharic}</p>}
-            <p className="hero-copy mt-3 leading-relaxed text-[#d9cbb8] lg:text-lg">{t.hero.copy}</p>
+            <p className="hero-copy mt-3 text-pretty leading-relaxed text-[#d9cbb8] lg:text-lg">{t.hero.copy}</p>
           </div>
 
           <div className="hero-fade mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 lg:mt-8" style={order(6)}>

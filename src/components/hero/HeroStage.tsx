@@ -47,7 +47,7 @@ export function HeroStage() {
     <div aria-hidden className="hero-stage absolute inset-0 -z-10 overflow-hidden">
       <motion.div className="hero-view" style={{ y: drift }}>
         <div className="hero-silk">
-          <Image src={frame} alt="" fill preload quality={85} sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" />
+          <Image src={frame} alt="" fill loading="eager" quality={85} sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" />
         </div>
       </motion.div>
 

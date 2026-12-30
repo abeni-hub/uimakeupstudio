@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-beautyos}
+      POSTGRES_USER: ${POSTGRES_USER:-beautyos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beautyos_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - beautyos_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-beautyos} -d ${POSTGRES_DB:-beautyos}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-in-production-use-long-random-string}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000}
+      DATABASE_URL: postgres://${POSTGRES_USER:-beautyos}:${POSTGRES_PASSWORD:-beautyos_dev_password}@db:5432/${POSTGRES_DB:-beautyos}
+      ENABLE_DEMO_ACCOUNTS: ${ENABLE_DEMO_ACCOUNTS:-True}
+    ports:
+      - "8000:8000"
+
+volumes:
+  beautyos_pgdata:

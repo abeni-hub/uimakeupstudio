@@ -12,7 +12,7 @@ export function LanguageSwitch({ current }: { current: Language }) {
       href={`/${next}`}
       hrefLang={next}
       lang={next}
-      className="p-2"
+      className="hero-link p-2 text-[0.95rem]"
       onClick={() => {
         document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
       }}
