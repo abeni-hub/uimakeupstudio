@@ -55,8 +55,10 @@ void main() {
   float car = road < 0.5 ? 0.0 : pow(t, mix(60.0, 16.0, main_road)) * mix(0.8, 1.5, main_road);
   color += vec3(1.0, 0.86, 0.6) * (car + front * 0.8);
   vec2 screen = gl_FragCoord.xy / pixels;
-  float edge = smoothstep(0.0, 0.22, screen.y) * smoothstep(1.0, 0.86, screen.y) * mix(1.0, smoothstep(0.1, 0.5, screen.x), left);
-  ink = vec4(color * soft * fog * edge, 0);
+  float edge = smoothstep(0.0, 0.22, screen.y) * (1.0 - smoothstep(0.86, 1.0, screen.y)) * mix(1.0, smoothstep(0.1, 0.5, screen.x), left);
+  vec3 light = min(color * soft * fog * edge, 1.0);
+  // Light needs opacity of its own: browsers drop it from see-through pixels on screens with a color profile.
+  ink = vec4(light, max(light.r, max(light.g, light.b)));
 }`;
 
 /** Each line of the city as two ends and its kind. */

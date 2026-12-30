@@ -60,8 +60,10 @@ in vec4 tint;
 out vec4 ink;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  float light = smoothstep(0.42, 0.1, d) + 0.2 * pow(max(0.0, 1.0 - d), 2.0);
-  ink = vec4(tint.rgb * tint.a * light, 0);
+  float light = (1.0 - smoothstep(0.1, 0.42, d)) + 0.2 * pow(max(0.0, 1.0 - d), 2.0);
+  vec3 glow = clamp(tint.rgb * tint.a * light, 0.0, 1.0);
+  // Light needs opacity of its own: browsers drop it from see-through pixels on screens with a color profile.
+  ink = vec4(glow, max(glow.r, max(glow.g, glow.b)));
 }`;
 
 const MOTES = 180; // two comments' worth
