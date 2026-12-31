@@ -134,5 +134,7 @@ export const api = {
     apiFetch<T>(path, { method: 'POST', body: body !== undefined ? JSON.stringify(body) : undefined, ...opts }),
   patch: <T>(path: string, body?: unknown) =>
     apiFetch<T>(path, { method: 'PATCH', body: body !== undefined ? JSON.stringify(body) : undefined }),
+  upload: <T>(path: string, formData: FormData) =>
+    apiFetch<T>(path, { method: 'POST', body: formData }),
   del: <T = void>(path: string) => apiFetch<T>(path, { method: 'DELETE' }),
 };

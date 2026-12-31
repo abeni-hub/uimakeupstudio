@@ -42,6 +42,7 @@ export function BookingDesk({ lang, t, services, telegram, phone: studioPhone, d
   const [phone, setPhone] = useState('');
   const [problem, setProblem] = useState('');
   const [sent, setSent] = useState<'studio' | 'telegram' | null>(null);
+  const [bookingRef, setBookingRef] = useState<string | null>(null);
   /** The bot could not deliver, so the visitor's own Telegram takes over. */
   const [failed, setFailed] = useState(false);
   const [sending, startSending] = useTransition();
@@ -134,8 +135,9 @@ export function BookingDesk({ lang, t, services, telegram, phone: studioPhone, d
     if (!direct || failed || sending || !ready()) return;
     const trap = String(new FormData(event.currentTarget).get('website') ?? '');
     startSending(async () => {
-      const { ok } = await sendBooking(request, trap).catch(() => ({ ok: false }));
-      if (ok) {
+      const result = await sendBooking(request, trap).catch(() => ({ ok: false as const }));
+      if (result.ok) {
+        setBookingRef('appointmentNumber' in result ? result.appointmentNumber ?? null : null);
         setSent('studio');
         return;
       }
@@ -151,6 +153,7 @@ export function BookingDesk({ lang, t, services, telegram, phone: studioPhone, d
 
   function restart() {
     setSent(null);
+    setBookingRef(null);
     setChosen([]);
     setDay('');
     setHour(null);
@@ -202,6 +205,7 @@ export function BookingDesk({ lang, t, services, telegram, phone: studioPhone, d
           <div className="desk-done" role="status">
             <p className="sentence font-display">{t.thanks} {name.trim()}{stop}</p>
             <p>{[list.format(chosen), formatDay(day, lang), hour !== null && formatHour(hour, lang)].filter(Boolean).join(comma)}{stop} {t.confirm} {phone.trim()}{stop}</p>
+            {bookingRef && <p className="mt-2 text-sm font-semibold text-[#f0c88e]">{lang === 'am' ? `የቀጠሮ ቁጥር፦ ${bookingRef}` : `Booking reference: ${bookingRef}`}</p>}
             <button type="button" className="desk-again" onClick={restart}>{t.again}</button>
           </div>
         ) : (

@@ -28,6 +28,7 @@ from .models import (
     SupportTicket,
     Tenant,
     User,
+    WebsiteMedia,
 )
 
 
@@ -51,5 +52,5 @@ admin.site.register([
     Plan, Tenant, Branch, StaffInvite, ServiceCategory, Service, Customer, Employee,
     Appointment, Supplier, InventoryItem, StockMovement, Order, OrderItem, Payment,
     Expense, PurchaseOrder, PurchaseOrderItem, PayrollPeriod, PayrollEntry,
-    Package, CustomerPackage, Notification, AuditLog, SupportTicket,
+    Package, CustomerPackage, Notification, AuditLog, SupportTicket, WebsiteMedia,
 ])

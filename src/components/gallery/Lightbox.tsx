@@ -59,7 +59,7 @@ export function Lightbox({ photos, start, from, previews, t, onClose }: { photos
         onPointerUp={lift}
         onPointerCancel={() => { swipe.current = null; }}
       >
-        <Image key={photo.src} src={photo.src} alt={photo.alt} fill quality={85} draggable={false} loading="eager" sizes="(min-width: 900px) 65vh, 92vw" className="object-cover" />
+        <Image key={photo.src} src={photo.src} alt={photo.alt} fill quality={85} unoptimized={/^https?:\/\//.test(photo.src)} draggable={false} loading="eager" sizes="(min-width: 900px) 65vh, 92vw" className="object-cover" />
       </div>
       <div className="lightbox-bar">
         <p role="status">

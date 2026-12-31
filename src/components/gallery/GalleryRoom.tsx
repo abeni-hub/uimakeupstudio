@@ -132,6 +132,7 @@ export function GalleryRoom({ photos, filters, t }: { photos: Photo[]; filters: 
                 src={photo.src}
                 alt=""
                 fill
+                unoptimized={/^https?:\/\//.test(photo.src)}
                 draggable={false}
                 sizes={active === 'all' || !chosen ? '(min-width: 900px) 17vw, 46vw' : '(min-width: 900px) 26vw, 68vw'}
                 className="object-cover"

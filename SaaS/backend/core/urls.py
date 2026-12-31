@@ -43,6 +43,8 @@ from .views_salon import (
     SupplierViewSet,
     SupportTicketViewSet,
     TenantSettingsView,
+    WebsiteMediaUploadView,
+    WebsiteMediaViewSet,
 )
 
 salon_router = DefaultRouter()
@@ -62,6 +64,7 @@ salon_router.register('payroll', PayrollPeriodViewSet, basename='payroll')
 salon_router.register('expenses', ExpenseViewSet, basename='expense')
 salon_router.register('notifications', NotificationViewSet, basename='notification')
 salon_router.register('tickets', SupportTicketViewSet, basename='ticket')
+salon_router.register('website-media', WebsiteMediaViewSet, basename='website-media')
 
 urlpatterns = [
     # Auth
@@ -79,6 +82,7 @@ urlpatterns = [
     path('salon/finance/', FinanceOverviewView.as_view(), name='salon-finance'),
     path('salon/reports/', ReportsView.as_view(), name='salon-reports'),
     path('salon/settings/', TenantSettingsView.as_view(), name='salon-settings'),
+    path('salon/website-media/upload/', WebsiteMediaUploadView.as_view(), name='salon-website-media-upload'),
     path('salon/', include(salon_router.urls)),
 
     # Platform super-admin (strictly IsPlatformOwner)

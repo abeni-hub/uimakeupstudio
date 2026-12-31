@@ -3,16 +3,23 @@ import type { CSSProperties } from 'react';
 import { business } from '@/constants/business';
 import type { Language } from '@/constants/services';
 import { translations } from '@/constants/translations';
+import { getBmsCatalog } from '@/lib/bms';
 import { HeroNav } from './HeroNav';
 import { HeroScroll, Leave } from './HeroScroll';
 import { HeroStage } from './HeroStage';
 
 const order = (i: number) => ({ '--i': i }) as CSSProperties;
 
-export function Hero({ lang }: { lang: Language }) {
+export async function Hero({ lang, live = true }: { lang: Language; live?: boolean }) {
   const t = translations[lang];
-  const words = t.hero.title.split(' ');
-  // The first two words share a line; Amharic fits the last two on one line as well.
+  const catalog = live ? await getBmsCatalog() : null;
+  const salon = catalog?.salon;
+
+  const title = (lang === 'am' ? salon?.hero_title_am : salon?.hero_title) || t.hero.title;
+  const copy = (lang === 'am' ? salon?.hero_copy_am : salon?.hero_copy) || t.hero.copy;
+  const hoursValue = (lang === 'am' ? salon?.hours_text_am : salon?.hours_text) || t.contact.hoursValue;
+
+  const words = title.split(' ');
   const line = (i: number) => (i < 2 ? 0 : lang === 'am' ? 1 : i - 1);
 
   return (
@@ -34,7 +41,7 @@ export function Hero({ lang }: { lang: Language }) {
         <Leave lag={24}>
           <div className="hero-fade mt-7 max-w-[27rem] lg:mt-10" style={order(5)}>
             {lang === 'en' && <p lang="am" className="font-display text-xl text-primary lg:text-2xl">{t.hero.amharic}</p>}
-            <p className="hero-copy mt-3 text-pretty leading-relaxed text-[#d9cbb8] lg:text-lg">{t.hero.copy}</p>
+            <p className="hero-copy mt-3 text-pretty leading-relaxed text-[#d9cbb8] lg:text-lg">{copy}</p>
           </div>
 
           <div className="hero-fade mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 lg:mt-8" style={order(6)}>
@@ -56,7 +63,7 @@ export function Hero({ lang }: { lang: Language }) {
             <MapPin size={16} className="text-primary" aria-hidden />
             {lang === 'en' ? 'Kolfe, Addis Ababa' : 'ኮልፌ፣ አዲስ አበባ'}
           </a>
-          <span className="hidden sm:block">{t.contact.hoursValue}</span>
+          <span className="hidden sm:block">{hoursValue}</span>
         </div>
       </Leave>
     </HeroScroll>

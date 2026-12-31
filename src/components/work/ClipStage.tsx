@@ -15,7 +15,7 @@ const ARCH = 'M45 .3A44.7 27.7 0 0 1 89.7 28V155a4.7 4.7 0 0 1-4.7 4.7H5A4.7 4.7
 export function ClipStage({ clips, lang, t, bookVisit }: {
   clips: Clip[];
   lang: Language;
-  t: Translations['work'];
+  t: Record<keyof Translations['work'], string>;
   /** Button label when the clip shows the salon, not a service. */
   bookVisit: string;
 }) {
@@ -183,7 +183,7 @@ export function ClipStage({ clips, lang, t, bookVisit }: {
           <ChevronRight size={24} aria-hidden />
         </button>
       </div>
-      <BookLink service={current.tour ? undefined : current.label} className="hero-cta">
+      <BookLink service={current.tour ? undefined : current.service || current.label} className="hero-cta">
         {current.tour ? bookVisit : t.book}
         <CalendarDays size={18} aria-hidden />
       </BookLink>

@@ -31,6 +31,7 @@ from .models import (
     SupportTicket,
     Tenant,
     User,
+    WebsiteMedia,
 )
 
 
@@ -60,6 +61,11 @@ class TenantSerializer(serializers.ModelSerializer):
             'owner_email', 'phone', 'address', 'currency', 'timezone',
             'primary_color', 'secondary_color', 'accent_color',
             'logo_url', 'favicon_url', 'login_tagline',
+            'secondary_phone', 'telegram_url', 'instagram_url', 'tiktok_url',
+            'hours_text', 'hours_text_am', 'hero_title', 'hero_title_am', 'hero_copy', 'hero_copy_am',
+            'work_title', 'work_title_am', 'work_copy', 'work_copy_am',
+            'gallery_title', 'gallery_title_am', 'gallery_copy', 'gallery_copy_am',
+            'studio_title', 'studio_title_am', 'studio_copy', 'studio_copy_am',
             'trial_ends_at', 'subscription_ends_at', 'created_at', 'updated_at',
         ]
         # Owners/GMs cannot change status, plan, slug, or subscription expiry.
@@ -135,9 +141,10 @@ class ServiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Service
         fields = [
-            'id', 'tenant_id', 'category_id', 'category_name', 'name', 'description',
-            'image_url', 'price', 'duration_minutes', 'prep_minutes', 'cleanup_minutes',
-            'required_skill', 'is_bundle', 'is_active', 'created_at',
+            'id', 'tenant_id', 'category_id', 'category_name', 'name', 'name_am',
+            'description', 'description_am', 'image_url', 'price', 'duration_minutes',
+            'prep_minutes', 'cleanup_minutes', 'required_skill',
+            'sort_order', 'show_on_website', 'is_bundle', 'is_active', 'created_at',
         ]
         read_only_fields = ['id', 'tenant_id', 'category_name', 'created_at']
 
@@ -320,7 +327,12 @@ class PackageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Package
-        fields = ['id', 'tenant_id', 'name', 'price', 'sessions_total', 'validity_days', 'description', 'is_active', 'created_at']
+        fields = [
+            'id', 'tenant_id', 'name', 'name_am', 'price', 'sessions_total', 'validity_days',
+            'description', 'description_am', 'best_for', 'best_for_am',
+            'items', 'items_am', 'photo_urls', 'sort_order', 'show_on_website',
+            'is_active', 'created_at',
+        ]
         read_only_fields = ['id', 'tenant_id', 'created_at']
 
 
@@ -365,3 +377,17 @@ class SupportTicketSerializer(serializers.ModelSerializer):
         model = SupportTicket
         fields = ['id', 'tenant_id', 'tenant_name', 'tenant_slug', 'subject', 'message', 'status', 'priority', 'created_by_name', 'created_at', 'updated_at']
         read_only_fields = ['id', 'tenant_id', 'tenant_name', 'tenant_slug', 'status', 'created_by_name', 'created_at', 'updated_at']
+
+
+class WebsiteMediaSerializer(serializers.ModelSerializer):
+    tenant_id = serializers.UUIDField(read_only=True)
+
+    class Meta:
+        model = WebsiteMedia
+        fields = [
+            'id', 'tenant_id', 'section', 'title', 'title_am', 'subtitle', 'subtitle_am',
+            'category', 'category_label', 'category_label_am', 'service_name',
+            'media_type', 'media_url', 'poster_url', 'secondary_url', 'meta',
+            'is_lead', 'is_tour', 'is_active', 'sort_order', 'created_at', 'updated_at',
+        ]
+        read_only_fields = ['id', 'tenant_id', 'created_at', 'updated_at']

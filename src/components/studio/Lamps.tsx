@@ -3,7 +3,14 @@
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 
-type Station = { id: string; title: string; text: string };
+type Station = {
+  id: string;
+  title: string;
+  text: string;
+  videoSrc?: string;
+  mobileVideoSrc?: string;
+  posterSrc?: string;
+};
 const GRAVITY = 2100; // pixels a second squared, so longer cords swing slower
 const DEG = Math.PI / 180;
 
@@ -42,7 +49,10 @@ export function Lamps({ stations }: { stations: Station[] }) {
         lamp.visible = entry.isIntersecting;
         if (still) continue;
         if (lamp.visible) {
-          if (!lamp.film.src) lamp.film.src = `/videos/studio/${lamp.station.dataset.id}${innerWidth < 900 ? '-small' : ''}.mp4`;
+          const mobileSrc = lamp.station.dataset.mobileVideo;
+          const desktopSrc = lamp.station.dataset.video;
+          const chosen = innerWidth < 900 ? mobileSrc || desktopSrc : desktopSrc;
+          if (!lamp.film.src) lamp.film.src = chosen || `/videos/studio/${lamp.station.dataset.id}${innerWidth < 900 ? '-small' : ''}.mp4`;
           void lamp.film.play().catch(() => undefined);
         } else lamp.film.pause();
       }
@@ -103,10 +113,18 @@ export function Lamps({ stations }: { stations: Station[] }) {
 
   return (
     <ul ref={root} className="stations">
-      {stations.map(({ id, title, text }) => (
-        <li key={id} className={`station station-${id}`} data-id={id}>
+      {stations.map(({ id, title, text, videoSrc, mobileVideoSrc, posterSrc }) => {
+        const poster = posterSrc || `/videos/studio/${id}.webp`;
+        return (
+        <li
+          key={`${id}-${videoSrc ?? ''}`}
+          className={`station station-${id}`}
+          data-id={id}
+          data-video={videoSrc || ''}
+          data-mobile-video={mobileVideoSrc || ''}
+        >
           <div className="station-film" aria-hidden>
-            <Image src={`/videos/studio/${id}.webp`} alt="" fill sizes="(min-width: 900px) 24vw, 78vw" className="object-cover" />
+            <Image src={poster} alt="" fill unoptimized={/^https?:\/\//.test(poster)} sizes="(min-width: 900px) 24vw, 78vw" className="object-cover" />
             <video muted loop playsInline preload="none" />
             <div className="station-shade" />
           </div>
@@ -119,7 +137,8 @@ export function Lamps({ stations }: { stations: Station[] }) {
             <p>{text}</p>
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

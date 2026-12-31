@@ -20,6 +20,7 @@ import { PackagesScreen } from '@/screens/PackagesScreen';
 import { PayrollScreen } from '@/screens/PayrollScreen';
 import { ReportsScreen } from '@/screens/ReportsScreen';
 import { SettingsScreen } from '@/screens/SettingsScreen';
+import { WebsiteMediaScreen } from '@/screens/WebsiteMediaScreen';
 
 function AppRoutes() {
   const { profile, tenant, loading } = useAuth();
@@ -73,6 +74,7 @@ function AppRoutes() {
         <Route path="/customers" element={<CustomersScreen />} />
         <Route path="/packages" element={<PackagesScreen />} />
         <Route path="/services" element={<ServicesScreen />} />
+        <Route path="/website" element={<WebsiteMediaScreen />} />
         <Route path="/inventory" element={<InventoryScreen />} />
         <Route path="/suppliers" element={<SuppliersScreen />} />
         <Route path="/branches" element={<BranchesScreen />} />

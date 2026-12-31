@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Palette, Save, Globe, History } from 'lucide-react';
+import { Palette, Save, Globe, History, LayoutTemplate } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/AuthContext';
 import { ErrorBanner, Spinner, useToast } from '@/components/ui';
@@ -27,6 +27,7 @@ export function SettingsScreen() {
   const [form, setForm] = useState({
     name: '',
     phone: '',
+    secondary_phone: '',
     address: '',
     currency: 'ETB',
     timezone: 'Africa/Addis_Ababa',
@@ -34,6 +35,15 @@ export function SettingsScreen() {
     secondary_color: '#8A5F2C',
     accent_color: '#D97706',
     login_tagline: '',
+    telegram_url: '',
+    instagram_url: '',
+    tiktok_url: '',
+    hours_text: '',
+    hours_text_am: '',
+    hero_title: '',
+    hero_title_am: '',
+    hero_copy: '',
+    hero_copy_am: '',
   });
 
   const canEdit = ['salon_owner', 'general_manager'].includes(profile?.role ?? '');
@@ -45,6 +55,7 @@ export function SettingsScreen() {
         setForm({
           name: tenant.name,
           phone: tenant.phone ?? '',
+          secondary_phone: tenant.secondary_phone ?? '',
           address: tenant.address ?? '',
           currency: tenant.currency,
           timezone: tenant.timezone,
@@ -52,6 +63,15 @@ export function SettingsScreen() {
           secondary_color: tenant.secondary_color,
           accent_color: tenant.accent_color,
           login_tagline: tenant.login_tagline ?? '',
+          telegram_url: tenant.telegram_url ?? '',
+          instagram_url: tenant.instagram_url ?? '',
+          tiktok_url: tenant.tiktok_url ?? '',
+          hours_text: tenant.hours_text ?? '',
+          hours_text_am: tenant.hours_text_am ?? '',
+          hero_title: tenant.hero_title ?? '',
+          hero_title_am: tenant.hero_title_am ?? '',
+          hero_copy: tenant.hero_copy ?? '',
+          hero_copy_am: tenant.hero_copy_am ?? '',
         });
         setAudit(audit_logs);
       })
@@ -65,14 +85,28 @@ export function SettingsScreen() {
     setSaving(true);
     try {
       await api.patch('/salon/settings/', {
-        ...form,
         name: form.name.trim(),
         phone: form.phone.trim() || null,
+        secondary_phone: form.secondary_phone.trim() || null,
         address: form.address.trim() || null,
+        currency: form.currency,
+        timezone: form.timezone,
+        primary_color: form.primary_color,
+        secondary_color: form.secondary_color,
+        accent_color: form.accent_color,
         login_tagline: form.login_tagline.trim() || null,
+        telegram_url: form.telegram_url.trim() || null,
+        instagram_url: form.instagram_url.trim() || null,
+        tiktok_url: form.tiktok_url.trim() || null,
+        hours_text: form.hours_text.trim() || null,
+        hours_text_am: form.hours_text_am.trim() || null,
+        hero_title: form.hero_title.trim() || null,
+        hero_title_am: form.hero_title_am.trim() || null,
+        hero_copy: form.hero_copy.trim() || null,
+        hero_copy_am: form.hero_copy_am.trim() || null,
       });
       await refreshWorkspace();
-      toast.show('Settings saved — branding updated');
+      toast.show('Settings saved — branding & website updated');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not save settings.');
     } finally {
@@ -95,12 +129,15 @@ export function SettingsScreen() {
       <form onSubmit={save} className="space-y-4">
         <div className="card space-y-4 p-5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-900">
-            <Globe size={16} /> Business identity &amp; locale
+            <Globe size={16} /> Business identity &amp; contact
           </h2>
           <div><label className="label">Salon name</label><input disabled={!canEdit} required className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div><label className="label">Phone</label><input disabled={!canEdit} className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
-            <div><label className="label">Address</label><input disabled={!canEdit} className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
+            <div><label className="label">Primary phone</label><input disabled={!canEdit} className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+            <div><label className="label">Secondary phone</label><input disabled={!canEdit} className="input" value={form.secondary_phone} onChange={(e) => setForm({ ...form, secondary_phone: e.target.value })} /></div>
+          </div>
+          <div><label className="label">Address</label><input disabled={!canEdit} className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="label">Currency</label>
               <select disabled={!canEdit} className="input" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}>
@@ -115,6 +152,25 @@ export function SettingsScreen() {
             </div>
           </div>
           <div><label className="label">Workspace tagline</label><input disabled={!canEdit} className="input" value={form.login_tagline} onChange={(e) => setForm({ ...form, login_tagline: e.target.value })} /></div>
+        </div>
+
+        <div className="card space-y-4 p-5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-900">
+            <LayoutTemplate size={16} /> Public website content (Hero, Hours &amp; Socials)
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div><label className="label">Hero headline (English)</label><input disabled={!canEdit} className="input" value={form.hero_title} onChange={(e) => setForm({ ...form, hero_title: e.target.value })} /></div>
+            <div><label className="label">Hero headline (Amharic)</label><input disabled={!canEdit} className="input" value={form.hero_title_am} onChange={(e) => setForm({ ...form, hero_title_am: e.target.value })} /></div>
+            <div><label className="label">Hero subcopy (English)</label><textarea disabled={!canEdit} rows={2} className="input" value={form.hero_copy} onChange={(e) => setForm({ ...form, hero_copy: e.target.value })} /></div>
+            <div><label className="label">Hero subcopy (Amharic)</label><textarea disabled={!canEdit} rows={2} className="input" value={form.hero_copy_am} onChange={(e) => setForm({ ...form, hero_copy_am: e.target.value })} /></div>
+            <div><label className="label">Opening hours (English)</label><input disabled={!canEdit} className="input" value={form.hours_text} onChange={(e) => setForm({ ...form, hours_text: e.target.value })} /></div>
+            <div><label className="label">Opening hours (Amharic)</label><input disabled={!canEdit} className="input" value={form.hours_text_am} onChange={(e) => setForm({ ...form, hours_text_am: e.target.value })} /></div>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div><label className="label">Telegram URL</label><input disabled={!canEdit} type="url" className="input text-xs" value={form.telegram_url} onChange={(e) => setForm({ ...form, telegram_url: e.target.value })} /></div>
+            <div><label className="label">Instagram URL</label><input disabled={!canEdit} type="url" className="input text-xs" value={form.instagram_url} onChange={(e) => setForm({ ...form, instagram_url: e.target.value })} /></div>
+            <div><label className="label">TikTok URL</label><input disabled={!canEdit} type="url" className="input text-xs" value={form.tiktok_url} onChange={(e) => setForm({ ...form, tiktok_url: e.target.value })} /></div>
+          </div>
         </div>
 
         <div className="card space-y-4 p-5">

@@ -10,7 +10,7 @@ import before2 from '../../../public/images/beforeafter/before2.webp';
 import before3 from '../../../public/images/beforeafter/before3.webp';
 
 /** Where the point between the eyes sits in the photo (0 to 1), and how much to enlarge the photo. */
-type Shot = { image: StaticImageData; eyes: [x: number, y: number]; zoom: number };
+type Shot = { image: StaticImageData | string; eyes: [x: number, y: number]; zoom: number };
 export type Comparison = {
   id: string;
   label: Record<Language, string>;

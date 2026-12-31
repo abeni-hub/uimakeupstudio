@@ -101,6 +101,29 @@ class Tenant(models.Model):
     logo_url = models.URLField(max_length=500, null=True, blank=True)
     favicon_url = models.URLField(max_length=500, null=True, blank=True)
     login_tagline = models.CharField(max_length=240, null=True, blank=True)
+    # Public website overrides (optional — frontend falls back to built-in copy when blank)
+    secondary_phone = models.CharField(max_length=40, null=True, blank=True)
+    telegram_url = models.URLField(max_length=300, null=True, blank=True)
+    instagram_url = models.URLField(max_length=300, null=True, blank=True)
+    tiktok_url = models.URLField(max_length=300, null=True, blank=True)
+    hours_text = models.CharField(max_length=160, null=True, blank=True)
+    hours_text_am = models.CharField(max_length=160, null=True, blank=True)
+    hero_title = models.CharField(max_length=160, null=True, blank=True)
+    hero_title_am = models.CharField(max_length=160, null=True, blank=True)
+    hero_copy = models.TextField(null=True, blank=True)
+    hero_copy_am = models.TextField(null=True, blank=True)
+    work_title = models.CharField(max_length=160, null=True, blank=True)
+    work_title_am = models.CharField(max_length=160, null=True, blank=True)
+    work_copy = models.TextField(null=True, blank=True)
+    work_copy_am = models.TextField(null=True, blank=True)
+    gallery_title = models.CharField(max_length=160, null=True, blank=True)
+    gallery_title_am = models.CharField(max_length=160, null=True, blank=True)
+    gallery_copy = models.TextField(null=True, blank=True)
+    gallery_copy_am = models.TextField(null=True, blank=True)
+    studio_title = models.CharField(max_length=160, null=True, blank=True)
+    studio_title_am = models.CharField(max_length=160, null=True, blank=True)
+    studio_copy = models.TextField(null=True, blank=True)
+    studio_copy_am = models.TextField(null=True, blank=True)
     trial_ends_at = models.DateTimeField(null=True, blank=True)
     subscription_ends_at = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -225,19 +248,23 @@ class Service(models.Model):
     tenant = models.ForeignKey(Tenant, on_delete=models.CASCADE, related_name='services')
     category = models.ForeignKey(ServiceCategory, on_delete=models.SET_NULL, null=True, blank=True, related_name='services')
     name = models.CharField(max_length=160)
+    name_am = models.CharField(max_length=160, null=True, blank=True)
     description = models.TextField(null=True, blank=True)
+    description_am = models.TextField(null=True, blank=True)
     image_url = models.URLField(max_length=500, null=True, blank=True)
     price = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), validators=[MinValueValidator(Decimal('0'))])
     duration_minutes = models.PositiveIntegerField(default=60, validators=[MinValueValidator(1)])
     prep_minutes = models.PositiveIntegerField(default=0)
     cleanup_minutes = models.PositiveIntegerField(default=0)
     required_skill = models.CharField(max_length=80, null=True, blank=True)
+    sort_order = models.IntegerField(default=0)
+    show_on_website = models.BooleanField(default=True)
     is_bundle = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['name']
+        ordering = ['sort_order', 'name']
         indexes = [models.Index(fields=['tenant'])]
 
     def __str__(self) -> str:
@@ -663,15 +690,24 @@ class Package(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     tenant = models.ForeignKey(Tenant, on_delete=models.CASCADE, related_name='packages')
     name = models.CharField(max_length=160)
+    name_am = models.CharField(max_length=160, null=True, blank=True)
     price = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), validators=[MinValueValidator(Decimal('0'))])
     sessions_total = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
     validity_days = models.PositiveIntegerField(default=90, validators=[MinValueValidator(1)])
     description = models.TextField(null=True, blank=True)
+    description_am = models.TextField(null=True, blank=True)
+    best_for = models.CharField(max_length=240, null=True, blank=True)
+    best_for_am = models.CharField(max_length=240, null=True, blank=True)
+    items = models.JSONField(default=list, blank=True)
+    items_am = models.JSONField(default=list, blank=True)
+    photo_urls = models.JSONField(default=list, blank=True)
+    sort_order = models.IntegerField(default=0)
+    show_on_website = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['-created_at']
+        ordering = ['sort_order', '-created_at']
 
 
 class CustomerPackage(models.Model):
@@ -761,3 +797,47 @@ class TenantCounter(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['tenant', 'year_month'], name='tenant_counter_ym_key'),
         ]
+
+
+class WebsiteMediaSection(models.TextChoices):
+    WORK = 'work', 'See It Before You Book (Videos)'
+    GALLERY = 'gallery', 'Photo Gallery'
+    BEFORE_AFTER = 'before_after', 'Before & After'
+    STUDIO = 'studio', 'Studio Lamps'
+
+
+class WebsiteMediaType(models.TextChoices):
+    VIDEO = 'video', 'Video'
+    IMAGE = 'image', 'Image'
+
+
+class WebsiteMedia(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey(Tenant, on_delete=models.CASCADE, related_name='website_media')
+    section = models.CharField(max_length=24, choices=WebsiteMediaSection.choices, db_index=True)
+    title = models.CharField(max_length=120)
+    title_am = models.CharField(max_length=120, blank=True, default='')
+    subtitle = models.CharField(max_length=260, blank=True, default='')
+    subtitle_am = models.CharField(max_length=260, blank=True, default='')
+    category = models.CharField(max_length=80, blank=True, default='')
+    category_label = models.CharField(max_length=120, blank=True, default='')
+    category_label_am = models.CharField(max_length=120, blank=True, default='')
+    service_name = models.CharField(max_length=120, blank=True, default='')
+    media_type = models.CharField(max_length=12, choices=WebsiteMediaType.choices, default=WebsiteMediaType.IMAGE)
+    media_url = models.CharField(max_length=500, blank=True, default='')
+    poster_url = models.CharField(max_length=500, blank=True, default='')
+    secondary_url = models.CharField(max_length=500, blank=True, default='')
+    meta = models.JSONField(default=dict, blank=True)
+    is_lead = models.BooleanField(default=False)
+    is_tour = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['section', 'sort_order', 'created_at']
+        indexes = [models.Index(fields=['tenant', 'section', 'sort_order'])]
+
+    def __str__(self) -> str:
+        return f'{self.section}: {self.title}'

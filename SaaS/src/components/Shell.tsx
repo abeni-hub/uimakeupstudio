@@ -19,6 +19,7 @@ import {
   BarChart3,
   Settings,
   LifeBuoy,
+  Film,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/AuthContext';
@@ -30,6 +31,7 @@ export type PageKey =
   | 'orders'
   | 'customers'
   | 'services'
+  | 'website'
   | 'inventory'
   | 'branches'
   | 'finance'
@@ -47,6 +49,7 @@ const NAV_ITEMS: { key: PageKey; path: string; label: string; icon: typeof Layou
   { key: 'customers', path: '/customers', label: 'Customers', icon: Users },
   { key: 'packages', path: '/packages', label: 'Packages', icon: Gift },
   { key: 'services', path: '/services', label: 'Services', icon: Scissors },
+  { key: 'website', path: '/website', label: 'Website Media', icon: Film },
   { key: 'inventory', path: '/inventory', label: 'Inventory', icon: Package },
   { key: 'suppliers', path: '/suppliers', label: 'Suppliers & POs', icon: Truck },
   { key: 'branches', path: '/branches', label: 'Branches & Staff', icon: Building2 },
@@ -96,7 +99,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5 pr-12 lg:pr-5">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg brand-bg shadow-sm">
           <Scissors className="text-white" size={18} />
         </div>

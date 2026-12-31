@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { Booking } from '@/components/booking/Booking';
 import { BeforeAfter } from '@/components/compare/BeforeAfter';
 import { Contact } from '@/components/contact/Contact';
@@ -20,17 +21,35 @@ export default async function Page({ params }: PageProps<'/[lang]'>) {
   return (
     <>
       <main>
-        <Hero lang={lang} />
-        <RealWork lang={lang} />
-        <BeforeAfter lang={lang} />
-        <Salon lang={lang} />
-        <Packages lang={lang} />
-        <Gallery lang={lang} />
-        <Studio lang={lang} />
+        <Suspense fallback={<Hero lang={lang} live={false} />}>
+          <Hero lang={lang} />
+        </Suspense>
+        <Suspense fallback={<RealWork lang={lang} live={false} />}>
+          <RealWork lang={lang} />
+        </Suspense>
+        <Suspense fallback={<BeforeAfter lang={lang} live={false} />}>
+          <BeforeAfter lang={lang} />
+        </Suspense>
+        <Suspense fallback={<div className="min-h-[40svh] bg-[#070402]" />}>
+          <Salon lang={lang} />
+        </Suspense>
+        <Suspense fallback={<div className="min-h-[40svh] bg-[#070402]" />}>
+          <Packages lang={lang} />
+        </Suspense>
+        <Suspense fallback={<Gallery lang={lang} live={false} />}>
+          <Gallery lang={lang} />
+        </Suspense>
+        <Suspense fallback={<Studio lang={lang} live={false} />}>
+          <Studio lang={lang} />
+        </Suspense>
         <Reviews lang={lang} />
         <Faq lang={lang} />
-        <Booking lang={lang} />
-        <Contact lang={lang} />
+        <Suspense fallback={<div className="min-h-[40svh] bg-[#070402]" />}>
+          <Booking lang={lang} />
+        </Suspense>
+        <Suspense fallback={<Contact lang={lang} live={false} />}>
+          <Contact lang={lang} />
+        </Suspense>
       </main>
       <Footer lang={lang} />
     </>

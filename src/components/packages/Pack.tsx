@@ -7,7 +7,7 @@ import { BookLink } from '@/components/booking/BookLink';
 
 const HOLD = 3200;
 
-export type PackText = { id: string; title: string; description: string; bestFor: string; items: string[]; photos: string[] };
+export type PackText = { id: string; title: string; description: string; bestFor: string; items: string[]; photos: string[]; priceLabel?: string };
 
 export function Pack({ pack, side, book, quote, phone }: { pack: PackText; side: 'left' | 'right'; book: string; quote: string; phone: string }) {
   const root = useRef<HTMLElement>(null);
@@ -49,7 +49,7 @@ export function Pack({ pack, side, book, quote, phone }: { pack: PackText; side:
         <div className="pack-shots">
           {pack.photos.map((src, i) => (
             <div key={src} className="pack-shot" data-on={i === shown}>
-              <Image src={src} alt="" fill quality={85} sizes="(min-width: 900px) 56vw, 100vw" className="object-cover object-[50%_20%]" />
+              <Image src={src} alt="" fill quality={85} unoptimized={/^https?:\/\//.test(src)} sizes="(min-width: 900px) 56vw, 100vw" className="object-cover object-[50%_20%]" />
             </div>
           ))}
         </div>
@@ -72,7 +72,11 @@ export function Pack({ pack, side, book, quote, phone }: { pack: PackText; side:
         <p className="pack-best">{pack.bestFor}</p>
         <div className="pack-actions">
           <BookLink service={pack.title} className="hero-cta">{book}</BookLink>
-          <a href={`tel:${phone}`} className="pack-price">{quote}</a>
+          {pack.priceLabel ? (
+            <span className="font-display text-2xl text-[#ffdc9a]">{pack.priceLabel}</span>
+          ) : (
+            <a href={`tel:${phone}`} className="pack-price">{quote}</a>
+          )}
         </div>
       </div>
     </article>

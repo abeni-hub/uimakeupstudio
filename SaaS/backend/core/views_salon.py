@@ -1,6 +1,10 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
+import uuid
 
+from django.conf import settings
+from django.core.files.storage import default_storage
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
@@ -9,6 +13,7 @@ from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -52,6 +57,7 @@ from .models import (
     SupportTicket,
     User,
     UserStatus,
+    WebsiteMedia,
 )
 from .permissions import IsActiveTenantMember, require_roles
 from .serializers import (
@@ -77,6 +83,7 @@ from .serializers import (
     SupplierSerializer,
     SupportTicketSerializer,
     TenantSerializer,
+    WebsiteMediaSerializer,
 )
 from .services import (
     audit,
@@ -857,3 +864,60 @@ class SupportTicketViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(tenant=self.request.user.tenant, created_by=self.request.user)
+
+
+ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.avif'}
+ALLOWED_VIDEO_EXTS = {'.mp4', '.webm', '.mov'}
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_VIDEO_BYTES = 50 * 1024 * 1024
+
+
+class WebsiteMediaViewSet(TenantScopedModelViewSet):
+    """Owner/Manager CMS for public website videos, gallery photos, before/after pairs, and studio clips."""
+    queryset = WebsiteMedia.objects.all()
+    serializer_class = WebsiteMediaSerializer
+    permission_classes = [require_roles(OPS_MANAGER_ROLES)]
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        section = self.request.query_params.get('section')
+        if section:
+            qs = qs.filter(section=section)
+        return qs.order_by('sort_order', 'created_at')
+
+
+class WebsiteMediaUploadView(APIView):
+    """Uploads a photo or video to tenant media storage and returns a ready-to-use URL."""
+    parser_classes = [MultiPartParser, FormParser]
+    permission_classes = [require_roles(OPS_MANAGER_ROLES, read_only_for_all=False)]
+
+    def post(self, request):
+        upload = request.FILES.get('file')
+        if not upload:
+            return Response({'detail': 'Please select a photo or video file to upload.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        ext = Path(upload.name).suffix.lower()
+        if ext in ALLOWED_IMAGE_EXTS:
+            kind = 'image'
+            if upload.size > MAX_IMAGE_BYTES:
+                return Response({'detail': 'Image must be 10 MB or smaller.'}, status=status.HTTP_400_BAD_REQUEST)
+        elif ext in ALLOWED_VIDEO_EXTS:
+            kind = 'video'
+            if upload.size > MAX_VIDEO_BYTES:
+                return Response({'detail': 'Video must be 50 MB or smaller.'}, status=status.HTTP_400_BAD_REQUEST)
+        else:
+            return Response(
+                {'detail': 'Unsupported file type. Upload MP4, WebM, MOV for videos or JPG, PNG, WebP, AVIF for images.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        tenant = request.user.tenant
+        folder = str(request.data.get('section') or 'uploads').strip().lower()
+        if folder not in {'work', 'gallery', 'before_after', 'studio', 'packages', 'uploads'}:
+            folder = 'uploads'
+        filename = f'tenants/{tenant.slug}/{folder}/{uuid.uuid4().hex}{ext}'
+        saved_path = default_storage.save(filename, upload)
+        rel_url = f'{settings.MEDIA_URL.rstrip("/")}/{saved_path}'
+        abs_url = request.build_absolute_uri(rel_url)
+        audit(tenant, request.user, 'upload_website_media', 'website_media', saved_path, {'kind': kind, 'size': upload.size})
+        return Response({'url': abs_url, 'path': rel_url, 'kind': kind, 'size': upload.size}, status=status.HTTP_201_CREATED)

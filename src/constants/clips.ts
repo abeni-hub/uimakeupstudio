@@ -23,6 +23,7 @@ export const clipServices = [
 export type Clip = {
   id: string;
   label: string;
+  service?: string;
   lead?: boolean;
   tour?: boolean;
   /** Missing only for the development placeholders. */

@@ -135,7 +135,16 @@ export function Compare({ looks, t, book }: { looks: Look[]; t: Translations['co
         <motion.div className="mirror-view" style={{ scale: closer }}>
         {looks.map((look, i) => i < pairs && (
           <div key={look.id} className="mirror-shot" data-on={i === shown[side]} style={frame(look[side], look.eyeLine)}>
-            <Image src={look[side].image} alt="" loading={near ? 'eager' : 'lazy'} placeholder="blur" fill sizes="(min-width: 900px) 48vw, 125vw" className="object-cover" />
+            <Image
+              src={look[side].image}
+              alt=""
+              loading={near ? 'eager' : 'lazy'}
+              placeholder={typeof look[side].image === 'string' ? undefined : 'blur'}
+              unoptimized={typeof look[side].image === 'string' && /^https?:\/\//.test(look[side].image)}
+              fill
+              sizes="(min-width: 900px) 48vw, 125vw"
+              className="object-cover"
+            />
           </div>
         ))}
         </motion.div>

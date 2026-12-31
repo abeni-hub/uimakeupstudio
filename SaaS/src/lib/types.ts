@@ -45,6 +45,28 @@ export interface Tenant {
   logo_url: string | null;
   favicon_url: string | null;
   login_tagline: string | null;
+  secondary_phone: string | null;
+  telegram_url: string | null;
+  instagram_url: string | null;
+  tiktok_url: string | null;
+  hours_text: string | null;
+  hours_text_am: string | null;
+  hero_title: string | null;
+  hero_title_am: string | null;
+  hero_copy: string | null;
+  hero_copy_am: string | null;
+  work_title: string | null;
+  work_title_am: string | null;
+  work_copy: string | null;
+  work_copy_am: string | null;
+  gallery_title: string | null;
+  gallery_title_am: string | null;
+  gallery_copy: string | null;
+  gallery_copy_am: string | null;
+  studio_title: string | null;
+  studio_title_am: string | null;
+  studio_copy: string | null;
+  studio_copy_am: string | null;
   trial_ends_at: string | null;
   subscription_ends_at: string | null;
   created_at: string;
@@ -254,13 +276,17 @@ export interface Service {
   category_id: string | null;
   category_name: string | null;
   name: string;
+  name_am: string | null;
   description: string | null;
+  description_am: string | null;
   image_url: string | null;
   price: number;
   duration_minutes: number;
   prep_minutes: number;
   cleanup_minutes: number;
   required_skill: string | null;
+  sort_order: number;
+  show_on_website: boolean;
   is_bundle: boolean;
   is_active: boolean;
   created_at: string;
@@ -432,10 +458,19 @@ export interface Package {
   id: string;
   tenant_id: string;
   name: string;
+  name_am: string | null;
   price: number;
   sessions_total: number;
   validity_days: number;
   description: string | null;
+  description_am: string | null;
+  best_for: string | null;
+  best_for_am: string | null;
+  items: string[];
+  items_am: string[];
+  photo_urls: string[];
+  sort_order: number;
+  show_on_website: boolean;
   is_active: boolean;
   created_at: string;
 }
@@ -649,6 +684,33 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   KES: 'KSh ',
   ZAR: 'R ',
 };
+
+export type WebsiteMediaSection = 'work' | 'gallery' | 'before_after' | 'studio';
+
+export interface WebsiteMedia {
+  id: string;
+  tenant_id: string;
+  section: WebsiteMediaSection;
+  title: string;
+  title_am: string;
+  subtitle: string;
+  subtitle_am: string;
+  category: string;
+  category_label: string;
+  category_label_am: string;
+  service_name: string;
+  media_type: 'video' | 'image';
+  media_url: string;
+  poster_url: string;
+  secondary_url: string;
+  meta: Record<string, unknown>;
+  is_lead: boolean;
+  is_tour: boolean;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
 
 export function formatMoney(amount: number, currency = 'ETB'): string {
   const symbol = CURRENCY_SYMBOLS[currency] ?? `${currency} `;
