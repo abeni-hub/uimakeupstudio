@@ -4,7 +4,9 @@ from datetime import date, datetime
 from pathlib import Path
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import connection
 from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse, StreamingHttpResponse
 from rest_framework import permissions, status
@@ -73,16 +75,56 @@ def serve_media(request, path: str):
     return resp
 
 
+def catalog_cache_key(slug: str) -> str:
+    return f'public_catalog:{slug.lower()}'
+
+
+def invalidate_public_catalog(slug: str | None) -> None:
+    if not slug:
+        return
+    try:
+        cache.delete(catalog_cache_key(slug))
+    except Exception:
+        # Cache outage should never block admin saves.
+        pass
+
+
+class HealthCheckView(APIView):
+    """Lightweight liveness/readiness probe for Dokploy/Traefik."""
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = []
+
+    def get(self, request):
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT 1')
+                cursor.fetchone()
+        except Exception:
+            return Response({'status': 'error', 'db': 'unreachable'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({'status': 'ok', 'db': 'connected'})
+
+
 class PublicBookingThrottle(ScopedRateThrottle):
     scope = 'public_booking'
 
 
 class PublicCatalogView(APIView):
-    """Public read-only catalog & website content controlled from BeautyOS Admin."""
+    """Public read-only catalog & website content controlled from BeautyOS Admin (cached with instant invalidation)."""
     permission_classes = [permissions.AllowAny]
 
     def get(self, request, slug: str):
-        tenant = Tenant.objects.filter(slug=slug.lower()).exclude(status=TenantStatus.SUSPENDED).first()
+        slug_norm = slug.lower()
+        ttl = getattr(settings, 'CATALOG_CACHE_TTL', 30)
+        key = catalog_cache_key(slug_norm)
+        if ttl > 0:
+            try:
+                cached = cache.get(key)
+                if cached is not None:
+                    return Response(cached)
+            except Exception:
+                pass
+
+        tenant = Tenant.objects.filter(slug=slug_norm).exclude(status=TenantStatus.SUSPENDED).first()
         if not tenant:
             return Response({'detail': 'Studio not found.'}, status=status.HTTP_404_NOT_FOUND)
         services = (
@@ -123,7 +165,7 @@ class PublicCatalogView(APIView):
                 'is_tour': m.is_tour,
                 'sort_order': m.sort_order,
             })
-        return Response({
+        payload = {
             'salon': {
                 'name': tenant.name,
                 'slug': tenant.slug,
@@ -190,7 +232,13 @@ class PublicCatalogView(APIView):
             ],
             'website_media': website_media,
             'inactive_package_names': hidden_package_names,
-        })
+        }
+        if ttl > 0:
+            try:
+                cache.set(key, payload, timeout=ttl)
+            except Exception:
+                pass
+        return Response(payload)
 
 
 class PublicBookingCreateView(APIView):

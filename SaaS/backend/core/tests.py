@@ -249,3 +249,21 @@ class BeautyOSTests(TestCase):
         anon = APIClient()
         self.assertEqual(anon.get('/api/auth/demo-accounts/').status_code, 404)
         self.assertEqual(anon.post('/api/auth/demo-login/', {'email': 'admin@beautyos.app'}).status_code, 404)
+
+    def test_health_and_catalog_cache_invalidation(self):
+        anon = APIClient()
+        health = anon.get('/api/health/')
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.data['status'], 'ok')
+
+        # Prime cache
+        first = anon.get('/api/public/uandi/catalog/')
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.data['services'][0]['name'], self.svc1.name)
+
+        # Updating a service through Admin immediately invalidates cached catalog
+        self._auth(self.owner1)
+        upd = self.client.patch(f'/api/salon/services/{self.svc1.id}/', {'name': 'Updated Makeup'}, format='json')
+        self.assertEqual(upd.status_code, 200)
+        second = anon.get('/api/public/uandi/catalog/')
+        self.assertEqual(second.data['services'][0]['name'], 'Updated Makeup')

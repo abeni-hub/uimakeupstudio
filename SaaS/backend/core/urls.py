@@ -21,7 +21,7 @@ from .views_platform import (
     PlatformTicketStatusView,
     PlatformTicketsView,
 )
-from .views_public import PublicBookingCreateView, PublicCatalogView
+from .views_public import HealthCheckView, PublicBookingCreateView, PublicCatalogView
 from .views_salon import (
     AppointmentViewSet,
     BranchViewSet,
@@ -95,7 +95,8 @@ urlpatterns = [
     path('platform/tickets/', PlatformTicketsView.as_view(), name='platform-tickets'),
     path('platform/tickets/<uuid:pk>/', PlatformTicketStatusView.as_view(), name='platform-ticket-status'),
 
-    # Public website API (ready for uimakeupstudio)
+    # Public health & website API
+    path('health/', HealthCheckView.as_view(), name='health-check'),
     path('public/<slug:slug>/catalog/', PublicCatalogView.as_view(), name='public-catalog'),
     path('public/<slug:slug>/bookings/', PublicBookingCreateView.as_view(), name='public-booking'),
 ]

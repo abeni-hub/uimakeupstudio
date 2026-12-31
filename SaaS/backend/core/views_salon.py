@@ -100,6 +100,7 @@ from .services import (
     set_appointment_status,
     update_payroll_entry,
 )
+from .views_public import invalidate_public_catalog
 
 
 def _err(exc: DjangoValidationError):
@@ -124,6 +125,23 @@ class TenantScopedModelViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(tenant=self.request.user.tenant)
+
+
+class PublicCatalogInvalidationMixin:
+    """Clears the cached public website catalog immediately when content changes in Admin."""
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        invalidate_public_catalog(self.request.user.tenant.slug)
+
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        invalidate_public_catalog(self.request.user.tenant.slug)
+
+    def perform_destroy(self, instance):
+        slug = self.request.user.tenant.slug
+        super().perform_destroy(instance)
+        invalidate_public_catalog(slug)
 
 
 class DashboardView(APIView):
@@ -332,7 +350,7 @@ class ServiceCategoryViewSet(TenantScopedModelViewSet):
     permission_classes = [require_roles(OPS_MANAGER_ROLES)]
 
 
-class ServiceViewSet(TenantScopedModelViewSet):
+class ServiceViewSet(PublicCatalogInvalidationMixin, TenantScopedModelViewSet):
     queryset = Service.objects.select_related('category')
     serializer_class = ServiceSerializer
     permission_classes = [require_roles(OPS_MANAGER_ROLES)]
@@ -343,6 +361,7 @@ class ServiceViewSet(TenantScopedModelViewSet):
         cat_id = serializer.validated_data.get('category_id')
         cat = ServiceCategory.objects.filter(id=cat_id, tenant=self.request.user.tenant).first() if cat_id else None
         serializer.save(tenant=self.request.user.tenant, category=cat)
+        invalidate_public_catalog(self.request.user.tenant.slug)
 
     def perform_update(self, serializer):
         if 'category_id' in serializer.validated_data:
@@ -351,6 +370,7 @@ class ServiceViewSet(TenantScopedModelViewSet):
             serializer.save(category=cat)
         else:
             serializer.save()
+        invalidate_public_catalog(self.request.user.tenant.slug)
 
 
 class CustomerViewSet(TenantScopedModelViewSet):
@@ -592,7 +612,7 @@ class PurchaseOrderViewSet(TenantScopedModelViewSet):
         return Response(PurchaseOrderSerializer(po).data)
 
 
-class PackageViewSet(TenantScopedModelViewSet):
+class PackageViewSet(PublicCatalogInvalidationMixin, TenantScopedModelViewSet):
     queryset = Package.objects.all()
     serializer_class = PackageSerializer
     permission_classes = [require_roles(OPS_MANAGER_ROLES)]
@@ -834,6 +854,7 @@ class TenantSettingsView(APIView):
         serializer = TenantSerializer(tenant, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        invalidate_public_catalog(tenant.slug)
         audit(tenant, request.user, 'update_settings', 'tenants', str(tenant.id))
         return Response(TenantSerializer(tenant).data)
 
@@ -872,7 +893,7 @@ MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_VIDEO_BYTES = 50 * 1024 * 1024
 
 
-class WebsiteMediaViewSet(TenantScopedModelViewSet):
+class WebsiteMediaViewSet(PublicCatalogInvalidationMixin, TenantScopedModelViewSet):
     """Owner/Manager CMS for public website videos, gallery photos, before/after pairs, and studio clips."""
     queryset = WebsiteMedia.objects.all()
     serializer_class = WebsiteMediaSerializer
