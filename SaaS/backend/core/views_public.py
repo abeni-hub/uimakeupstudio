@@ -65,13 +65,13 @@ def serve_media(request, path: str):
             resp['Content-Length'] = str(length)
             resp['Content-Range'] = f'bytes {start}-{end}/{file_size}'
             resp['Accept-Ranges'] = 'bytes'
-            resp['Cache-Control'] = 'public, max-age=3600'
+            resp['Cache-Control'] = 'public, max-age=604800, stale-while-revalidate=86400'
             return resp
 
     resp = FileResponse(full_path.open('rb'), content_type=content_type)
     resp['Content-Length'] = str(file_size)
     resp['Accept-Ranges'] = 'bytes'
-    resp['Cache-Control'] = 'public, max-age=3600'
+    resp['Cache-Control'] = 'public, max-age=604800, stale-while-revalidate=86400'
     return resp
 
 

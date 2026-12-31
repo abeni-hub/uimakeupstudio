@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Loader2, Pause, Play } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookLink } from '@/components/booking/BookLink';
@@ -30,6 +30,8 @@ export function ClipStage({ clips, lang, t, bookVisit }: {
   const [seen, setSeen] = useState(false);
   /** null until the visitor chooses; then their choice wins over autoplay. */
   const [choice, setChoice] = useState<boolean | null>(null);
+  const [buffering, setBuffering] = useState(false);
+  const [readyIndex, setReadyIndex] = useState<number | null>(null);
   // `seen` is false on the server and first render, so the reduced-motion setting can't cause a mismatch.
   const wantsPlay = choice ?? (seen && !reduced);
   const playing = wantsPlay && inView;
@@ -99,16 +101,33 @@ export function ClipStage({ clips, lang, t, bookVisit }: {
     let elapsed = 0;
     let last = performance.now();
     let done = false;
-    video?.play().catch(() => undefined); // Browsers may refuse, e.g. in battery saver.
+    setBuffering(Boolean(video && video.readyState < 3));
+    const tryPlay = () => {
+      if (!video) return;
+      video.play().catch(() => {
+        setBuffering(false);
+      });
+    };
+    const onCanPlay = () => {
+      if (video && video.paused) tryPlay();
+    };
+    const onPlaying = () => setBuffering(false);
+    const onWaiting = () => setBuffering(true);
+    if (video) {
+      video.addEventListener('canplay', onCanPlay);
+      video.addEventListener('playing', onPlaying);
+      video.addEventListener('waiting', onWaiting);
+      tryPlay();
+    }
 
     const tick = (now: number) => {
       elapsed += (now - last) / 1000;
       last = now;
-      const progress = video
-        ? video.currentTime / (video.duration || Infinity)
+      const ratio = video
+        ? (Number.isFinite(video.duration) && video.duration > 0 ? video.currentTime / video.duration : 0)
         : elapsed / PLACEHOLDER_SECONDS;
-      line.style.strokeDashoffset = String(1 - Math.min(progress, 1));
-      if (!done && (video ? video.ended : progress >= 1)) {
+      line.style.strokeDashoffset = String(1 - Math.min(Math.max(ratio, 0), 1));
+      if (!done && (video ? video.ended : ratio >= 1)) {
         done = true;
         if (clips.length > 1) {
           goTo(active + 1);
@@ -124,7 +143,12 @@ export function ClipStage({ clips, lang, t, bookVisit }: {
 
     return () => {
       cancelAnimationFrame(frame);
-      video?.pause();
+      if (video) {
+        video.removeEventListener('canplay', onCanPlay);
+        video.removeEventListener('playing', onPlaying);
+        video.removeEventListener('waiting', onWaiting);
+        video.pause();
+      }
     };
   }, [active, playing, goTo, clips.length]);
 
@@ -150,7 +174,16 @@ export function ClipStage({ clips, lang, t, bookVisit }: {
                     poster={clip.poster}
                     muted
                     playsInline
-                    preload={seen && (i === active || i === active + 1) ? 'auto' : clip.poster ? 'none' : 'metadata'}
+                    preload={
+                      seen && (i === active || (readyIndex === active && i === (active + 1) % clips.length))
+                        ? 'auto'
+                        : clip.poster
+                          ? 'none'
+                          : 'metadata'
+                    }
+                    onCanPlayThrough={() => {
+                      if (i === active) setReadyIndex(active);
+                    }}
                   />
                 ) : (
                   <span className="clip-empty">
@@ -161,7 +194,13 @@ export function ClipStage({ clips, lang, t, bookVisit }: {
                 <span className="clip-shade" />
                 {i === active && (
                   <span className="clip-toggle" data-paused={!wantsPlay}>
-                    {wantsPlay ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}
+                    {playing && buffering ? (
+                      <Loader2 size={20} className="animate-spin" aria-hidden />
+                    ) : wantsPlay ? (
+                      <Pause size={20} aria-hidden />
+                    ) : (
+                      <Play size={20} aria-hidden />
+                    )}
                   </span>
                 )}
               </span>

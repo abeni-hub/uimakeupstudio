@@ -203,7 +203,7 @@ function Picture({ service, slide, live }: { service: ServicePage; slide: number
       {service.slides.map(({ src, video }, i) => (
         <div key={src} className="picture-slide" data-on={i === slide}>
           <Image src={src} alt={i === 0 ? service.title : ''} fill sizes="(min-width: 900px) 42vw, 90vw" decoding="sync" />
-          {video && live && i === slide && <video src={video} autoPlay muted loop playsInline />}
+          {video && live && i === slide && <video src={video} poster={src} autoPlay muted loop playsInline preload="auto" />}
         </div>
       ))}
     </div>
